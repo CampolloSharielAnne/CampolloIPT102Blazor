@@ -1,0 +1,7 @@
+CREATE TABLE Brand (
+    BrandId INT IDENTITY(1,1) PRIMARY KEY,
+    BrandName NVARCHAR(100) NOT NULL,
+    Category NVARCHAR(100) NOT NULL,
+    Country NVARCHAR(100) NOT NULL,
+    YearEstablished INT NOT NULL
+);

@@ -1,0 +1,11 @@
+C:\Users\USER\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.8\build\..\_framework\blazor.server.js
+C:\Users\USER\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.8\build\..\_framework\blazor.web.js
+D:\New folder\CampolloIPT102\CampolloWebApp\wwwroot\bootstrap\bootstrap.min.css.map
+C:\Users\USER\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.8\_framework\blazor.server.js
+D:\New folder\CampolloIPT102\CampolloWebApp\wwwroot\bootstrap\bootstrap.min.css
+C:\Users\USER\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.8\_framework\blazor.web.js
+D:\New folder\CampolloIPT102\CampolloWebApp\wwwroot\app.css
+wwwroot\app.css
+wwwroot\bootstrap\bootstrap.min.css
+wwwroot\bootstrap\bootstrap.min.css.map
+wwwroot\favicon.png

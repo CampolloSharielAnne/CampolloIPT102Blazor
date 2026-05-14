@@ -1,0 +1,193 @@
+@page "/brands"
+@rendermode InteractiveServer
+@inject Domain.Commands.ICreateBrand CreateBrand
+@inject Domain.Commands.IUpdateBrand UpdateBrand
+@inject Domain.Commands.IDeleteBrand DeleteBrand
+@inject Domain.Queries.IGetAllBrands GetAllBrands
+
+<PageTitle>Brand Management</PageTitle>
+
+<h3>Brand Management</h3>
+
+<!-- Form -->
+<div class="card mb-4">
+    <div class="card-header">@(IsEditMode ? "Edit Brand" : "Add Brand")</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <input class="form-control" placeholder="Brand Name" @bind="BrandName" />
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" placeholder="Category" @bind="Category" />
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" placeholder="Country" @bind="Country" />
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" placeholder="Year Established" type="number" @bind="YearEstablished" />
+            </div>
+            <div class="col-md-1 d-flex gap-2">
+                @if (IsEditMode)
+                {
+                    <button class="btn btn-warning" @onclick="HandleUpdate">Update</button>
+                    <button class="btn btn-secondary" @onclick="ClearForm">Cancel</button>
+                }
+                else
+                {
+                    <button class="btn btn-primary" @onclick="HandleAdd">Add</button>
+                }
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(StatusMessage))
+        {
+            <div class="alert @StatusClass mt-3">@StatusMessage</div>
+        }
+    </div>
+</div>
+
+<!-- Search -->
+<div class="mb-3">
+    <input class="form-control w-25" placeholder="Search..." @bind="SearchText" @bind:event="oninput" />
+</div>
+
+<!-- Table -->
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Brand Name</th>
+            <th>Category</th>
+            <th>Country</th>
+            <th>Year Established</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var brand in FilteredBrands)
+        {
+            <tr>
+                <td>@brand.BrandId</td>
+                <td>@brand.BrandName</td>
+                <td>@brand.Category</td>
+                <td>@brand.Country</td>
+                <td>@brand.YearEstablished</td>
+                <td>
+                    <button class="btn btn-sm btn-warning me-1" @onclick="() => EditBrand(brand)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => HandleDelete(brand.BrandId)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Domain.Models.BrandModel> BrandList = new();
+    private int BrandId;
+    private string BrandName = string.Empty;
+    private string Category = string.Empty;
+    private string Country = string.Empty;
+    private int YearEstablished;
+    private bool IsEditMode;
+    private string SearchText = string.Empty;
+    private string StatusMessage = string.Empty;
+    private string StatusClass = string.Empty;
+
+    private IEnumerable<Domain.Models.BrandModel> FilteredBrands =>
+        string.IsNullOrWhiteSpace(SearchText)
+            ? BrandList
+            : BrandList.Where(b =>
+                b.BrandName.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                b.Category.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                b.Country.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync() => await LoadBrands();
+
+    private async Task LoadBrands()
+    {
+        var result = await GetAllBrands.ExecuteAsync();
+        BrandList = result.ToList();
+    }
+
+    private async Task HandleAdd()
+    {
+        try
+        {
+            await CreateBrand.ExecuteAsync(new Domain.Models.BrandModel
+            {
+                BrandName = BrandName,
+                Category = Category,
+                Country = Country,
+                YearEstablished = YearEstablished
+            });
+            ClearForm();
+            await LoadBrands();
+            ShowStatus("Brand added successfully!", "alert-success");
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Error: {ex.Message}", "alert-danger");
+        }
+    }
+
+    private async Task HandleUpdate()
+    {
+        try
+        {
+            await UpdateBrand.ExecuteAsync(new Domain.Models.BrandModel
+            {
+                BrandId = BrandId,
+                BrandName = BrandName,
+                Category = Category,
+                Country = Country,
+                YearEstablished = YearEstablished
+            });
+            ClearForm();
+            await LoadBrands();
+            ShowStatus("Brand updated successfully!", "alert-success");
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Error: {ex.Message}", "alert-danger");
+        }
+    }
+
+    private async Task HandleDelete(int brandId)
+    {
+        try
+        {
+            await DeleteBrand.ExecuteAsync(brandId);
+            await LoadBrands();
+            ShowStatus("Brand deleted successfully!", "alert-success");
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Error: {ex.Message}", "alert-danger");
+        }
+    }
+
+    private void EditBrand(Domain.Models.BrandModel brand)
+    {
+        BrandId = brand.BrandId;
+        BrandName = brand.BrandName;
+        Category = brand.Category;
+        Country = brand.Country;
+        YearEstablished = brand.YearEstablished;
+        IsEditMode = true;
+    }
+
+    private void ClearForm()
+    {
+        BrandId = 0;
+        BrandName = string.Empty;
+        Category = string.Empty;
+        Country = string.Empty;
+        YearEstablished = 0;
+        IsEditMode = false;
+    }
+
+    private void ShowStatus(string message, string cssClass)
+    {
+        StatusMessage = message;
+        StatusClass = cssClass;
+    }
+}

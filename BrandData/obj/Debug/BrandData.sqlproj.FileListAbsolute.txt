@@ -1,0 +1,6 @@
+D:\New folder\CampolloIPT102\BrandData\bin\Debug\BrandData.dacpac
+D:\New folder\CampolloIPT102\BrandData\bin\Debug\BrandData.dll
+D:\New folder\CampolloIPT102\BrandData\bin\Debug\BrandData.pdb
+D:\New folder\CampolloIPT102\BrandData\obj\Debug\BrandData.sqlproj.AssemblyReference.cache
+D:\New folder\CampolloIPT102\BrandData\obj\Debug\BrandData.dll
+D:\New folder\CampolloIPT102\BrandData\obj\Debug\BrandData.pdb
